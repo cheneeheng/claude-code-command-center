@@ -19,7 +19,7 @@ Releases are tagged per component — see the [release guide](docs/releasing.md)
 | [`per-project-plugin-toggler`](apps/per-project-plugin-toggler/) | VSCode extension to enable/disable Claude Code plugins per project from a sidebar; browse and install from known marketplaces. |
 | [`usage-insights`](apps/usage-insights/) | Local dashboard that helps you decide what to change: this week's and month's token and cost forecast, where spend goes by project, model, and session, and which skills, subagents, and tools are never used, fading, or followed by trouble. Keeps its own transcript store, so history outlives Claude Code's cleanup. Replaces `usage-dashboard`. |
 | [`claude-component-browser`](apps/claude-component-browser/) | Local web app to search and read every Claude Code component — skill, agent, and hook — on your machine, from installed plugins and from loose (non-plugin) `.claude` skills/agents, grouped by source. |
-| [`usage-limit-widget`](apps/usage-limit-widget/) | Windows widget hidden at the top edge of the screen: hover it to see your 5-hour and 7-day Claude usage limits and when they reset. Starts at logon and restarts hourly. |
+| [`usage-limit-widget`](apps/usage-limit-widget/) | Windows widget hidden at the top edge of the screen: hover it to see your 5-hour, 7-day and model-scoped weekly Claude usage limits and when they reset. Starts at logon and restarts hourly. |
 
 > **Retired:** the `usage-dashboard` app was replaced by `usage-insights` and removed. Its last
 > version is at the tag [`usage-dashboard-final`](../../tree/usage-dashboard-final/apps/usage-dashboard).

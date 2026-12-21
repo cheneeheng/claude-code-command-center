@@ -1,13 +1,15 @@
 # usage-limit-widget
 
 A small Windows widget for your Claude usage limits. It hides at the top edge of the primary
-monitor, leaving a 2px handle. Hover that spot to reveal your plan and two rows, the 5-hour
-session limit and the 7-day weekly limit. Each row has a bar, the percentage used, the reset
-time, and the time left until the reset.
+monitor, leaving a 2px handle. Hover that spot to reveal your plan and up to three rows, the
+5-hour session limit, the 7-day weekly limit, and the weekly limit scoped to one model (such as
+Fable) when your account has one. Each row has a bar, the percentage used, the reset time, and
+the time left until the reset.
 
 ```
-            5h  ▮▮▮▮▯▯▯▯▯▯  42%  Thu 12:29   2h9m
-Claude Pro  7d  ▮▮▮▮▮▮▮▮▯▯  86%  Mon 13:19   4d2h
+            5h     ▮▮▮▮▯▯▯▯▯▯  42%  Thu 12:29   2h9m
+Claude Pro  7d     ▮▮▮▮▮▮▮▮▯▯  86%  Mon 13:19   4d2h
+            Fable  ▮▮▮▮▮▮▮▮▮▮  97%  Mon 21:00   6h51m
 ```
 
 Each bar has 10 segments of 10%, so you can count the used share at a glance. The segment in
