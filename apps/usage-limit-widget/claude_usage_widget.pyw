@@ -2,7 +2,8 @@
 Claude usage edge-widget for Windows.
 
 Hover your mouse directly over the top-center sliver of your primary
-monitor to reveal current Claude usage (5h session / 7d weekly limits).
+monitor to reveal current Claude usage (5h session / 7d weekly limits,
+plus a model-scoped weekly limit such as Fable).
 Move away and it slides back out of sight. "q" the panel to quit.
 
 It reads the OAuth token Claude Code already stores locally at
@@ -40,12 +41,14 @@ KEEP_PAD_X = 15  # extra width each side once visible (hysteresis)
 HIDE_MARGIN_PX = 10  # extra height below panel once visible (hysteresis)
 REFRESH_SECS = 300  # how often to re-fetch usage from Anthropic ("r" fetches now)
 PAD, GAP, ROW_H = 6, 8, 17  # one row per limit, columns GAP apart
-PANEL_W, PANEL_H = 380, 2 * PAD + 2 * ROW_H
-# Grid: plan (spans both rows) | label | bar | % | reset at | time left.
-# Fixed widths fit the widest value in Segoe UI 9: "5h" 14, "100%" 28,
+# less-code: fixed at 3 rows (5h, 7d, first model-scoped weekly limit); a
+# second scoped limit is not shown. Size from len(rows()) if one appears.
+PANEL_W, PANEL_H = 380, 2 * PAD + 3 * ROW_H
+# Grid: plan (spans all rows) | label | bar | % | reset at | time left.
+# Fixed widths fit the widest value in Segoe UI 9: "100%" 28,
 # "Tue 09:00" 50 (+6 so it doesn't crowd the %), "23h59m" 42. The plan
-# column is measured, the bar takes whatever width is left.
-LABEL_W, PCT_W, RESET_W, LEFT_W = 14, 28, 56, 44
+# and label columns are measured, the bar takes whatever width is left.
+PCT_W, RESET_W, LEFT_W = 28, 56, 44
 SEGMENTS, SEG_GAP = 10, 2  # the bar is 10 segments of 10% each
 
 # ---- look ----
@@ -64,6 +67,18 @@ FONT, FONT_BOLD = ("Segoe UI", 9), ("Segoe UI Semibold", 9)
 # these are the two caps a Claude subscription (Pro/Max) usage is tracked
 # against; each resets independently on its own rolling window.
 LIMITS = {"five_hour": "5h", "seven_day": "7d"}
+
+
+def rows(data):
+    """(label, block) per row: the LIMITS rows, then the first model-scoped
+    weekly limit from the "limits" list (e.g. Fable), labelled by its model."""
+    out = [(label, data.get(key) or {}) for key, label in LIMITS.items()]
+    for lim in data.get("limits") or []:
+        if isinstance(lim, dict) and lim.get("kind") == "weekly_scoped":
+            model = (lim.get("scope") or {}).get("model") or {}
+            out.append((model.get("display_name") or "?", lim))
+            break
+    return out
 
 
 def claude_dir():
@@ -130,6 +145,8 @@ def pct(block):
     adjust here if Anthropic changes the response shape."""
     if not isinstance(block, dict):
         return None
+    if "percent" in block:  # the "limits" entries: always 0-100, never a fraction
+        return round(block["percent"])
     for key in ("utilization", "percent_used", "used_percentage", "usage_percentage"):
         if key in block:
             v = block[key]
@@ -262,8 +279,11 @@ class Widget:
         c.create_text(
             PAD, PANEL_H // 2, text=plan, fill=ACCENT, font=FONT_BOLD, anchor="w"
         )
+        limit_rows = rows(data)
+        bold = tkfont.Font(font=FONT_BOLD)
+        label_w = max(bold.measure(label) for label, _ in limit_rows)
         label_x = PAD + plan_w + GAP
-        bar_x0 = label_x + LABEL_W + GAP
+        bar_x0 = label_x + label_w + GAP
         # Right-aligned columns, laid out from the right edge inwards.
         left_x = PANEL_W - PAD
         reset_x = left_x - LEFT_W - GAP
@@ -271,8 +291,7 @@ class Widget:
         bar_x1 = pct_x - PCT_W - GAP
         seg_w = (bar_x1 - bar_x0 - (SEGMENTS - 1) * SEG_GAP) / SEGMENTS
         step = 100 / SEGMENTS
-        for i, (key, label) in enumerate(LIMITS.items()):
-            block = data.get(key) or {}
+        for i, (label, block) in enumerate(limit_rows):
             p = pct(block)
             dt = parse_reset(resets_at(block))
             y = PAD + i * ROW_H + ROW_H // 2  # vertical center of the row
