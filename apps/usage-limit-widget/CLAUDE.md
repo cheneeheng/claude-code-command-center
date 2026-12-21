@@ -4,8 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A single-file tkinter widget (`claude_usage_widget.pyw`) that shows the Claude 5-hour and 7-day
-usage limits from the undocumented `api/oauth/usage` endpoint. Windows only (`ctypes.windll`).
+A single-file tkinter widget (`claude_usage_widget.pyw`) that shows the Claude 5-hour, 7-day and
+model-scoped weekly usage limits from the undocumented `api/oauth/usage` endpoint. Windows only (`ctypes.windll`).
 
 ## Commands
 
